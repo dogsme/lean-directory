@@ -6190,14 +6190,14 @@ theorem a137 {next:U128} {af uf am:U64}
   exact⟨ai,ao,h3.symm,h4.symm,hf.1,hf.2.1,
     le_trans hf.2.2.1 (by rw[← h4]; exact hcap_le.1),le_trans hf.2.2.1 hcap_le.2,Or.inl hf.2.2.2⟩
 theorem orca_whirlpool_math.math.swap_math.compute_swap_rounds_for_pool
-    (amount:Aeneas.Std.U64) (fee_rate:Aeneas.Std.U16)
-    (liquidity price target:Aeneas.Std.U128) (exact_in a_to_b:Bool)
-    (s:orca_whirlpool_math.math.swap_math.SwapStepComputation)
-    (hprice:4295048016 ≤ price.val∧price.val≤79226673515401279992447579055)
-    (htarget:4295048016 ≤ target.val∧target.val≤79226673515401279992447579055)
-    (hdir:if a_to_b then target.val ≤ price.val else price.val ≤ target.val)
-    (h:orca_whirlpool_math.math.swap_math.compute_swap amount fee_rate liquidity price target
-      exact_in a_to_b=Aeneas.Std.Result.ok (.Ok s)) :
+    (amount : Aeneas.Std.U64) (fee_rate : Aeneas.Std.U16)
+    (liquidity price target : Aeneas.Std.U128) (exact_in a_to_b : Bool)
+    (s : orca_whirlpool_math.math.swap_math.SwapStepComputation)
+    (hprice : 4295048016 ≤ price.val ∧ price.val ≤ 79226673515401279992447579055)
+    (htarget : 4295048016 ≤ target.val ∧ target.val ≤ 79226673515401279992447579055)
+    (hdir : if a_to_b then target.val ≤ price.val else price.val ≤ target.val)
+    (h : orca_whirlpool_math.math.swap_math.compute_swap amount fee_rate liquidity price target
+      exact_in a_to_b = Aeneas.Std.Result.ok (.Ok s)) :
     let lo:=min price.val s.next_price.val
     let hi:=max price.val s.next_price.val
     (if a_to_b then target.val ≤ s.next_price.val∧s.next_price.val ≤ price.val
