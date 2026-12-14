@@ -719,7 +719,6 @@ theorem and_mask (x k : Nat) : x &&& (2 ^ k - 1) = x % 2 ^ k := by
   intro i
   simp [Nat.testBit_and]
 
-@[step]
 theorem lo_u128_spec (x : Std.U128) :
     U128.Insts.Orca_whirlpool_mathMathU256_mathLoHi.lo_u128 x
       ⦃ r => r.val = x.val % B ⦄ := by
@@ -730,21 +729,22 @@ theorem lo_u128_spec (x : Std.U128) :
     first | rfl | decide | scalar_tac | simp [core.num.U64.MAX]
   simp only [UScalar.val_and, hcast, and_mask, B]
 
-@[step]
 theorem hi_u128_spec (x : Std.U128) :
     U128.Insts.Orca_whirlpool_mathMathU256_mathLoHi.hi_u128 x
       ⦃ r => r.val = x.val / B ⦄ := by
   unfold U128.Insts.Orca_whirlpool_mathMathU256_mathLoHi.hi_u128
     math.u256_math.U64_RESOLUTION
+  have _sp0 := @lo_u128_spec
   step*
   simp_all [B, Nat.shiftRight_eq_div_pow]
 
-@[step]
 theorem lo_spec (x : Std.U128) :
     U128.Insts.Orca_whirlpool_mathMathU256_mathLoHi.lo x
       ⦃ r => r.val = x.val % B ⦄ := by
   unfold U128.Insts.Orca_whirlpool_mathMathU256_mathLoHi.lo
     math.u256_math.U64_MAX
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
   step*
   have hcast : (UScalar.cast .U128 core.num.U64.MAX).val = 2 ^ 64 - 1 := by
     first | rfl | decide | scalar_tac | simp [core.num.U64.MAX]
@@ -752,12 +752,14 @@ theorem lo_spec (x : Std.U128) :
     simp only [i1_post, UScalar.val_and, hcast, and_mask, B]
   simp [h1, B]
 
-@[step]
 theorem hi_spec (x : Std.U128) :
     U128.Insts.Orca_whirlpool_mathMathU256_mathLoHi.hi x
       ⦃ r => r.val = x.val / B ⦄ := by
   unfold U128.Insts.Orca_whirlpool_mathMathU256_mathLoHi.hi
     math.u256_math.U64_RESOLUTION
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
   step*
   simp_all [B, Nat.shiftRight_eq_div_pow, UScalar.cast_val_eq]
   scalar_tac
@@ -767,10 +769,13 @@ theorem or_mul_pow {a b : Nat} (hb : b < 2 ^ 64) :
   rw [show a * 2 ^ 64 = a <<< 64 by simp [Nat.shiftLeft_eq, Nat.mul_comm],
     ← Nat.shiftLeft_add_eq_or_of_lt hb a]
 
-@[step]
 theorem hi_lo_spec (hi lo : Std.U64) :
     math.u256_math.hi_lo hi lo ⦃ r => r.val = hi.val * B + lo.val ⦄ := by
   unfold math.u256_math.hi_lo math.u256_math.U64_RESOLUTION
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
   step*
   have h1 : (i1 : Nat) = hi.val * B := by
     rw [i1_post, i_post]
@@ -788,13 +793,17 @@ theorem hi_lo_spec (hi lo : Std.U64) :
   rw [or_mul_pow (by scalar_tac)]
   rfl
 
-@[step]
 theorem new_spec (h l : Std.U128) :
     math.u256_math.U256Muldiv.new h l ⦃ y =>
       W y 0 = l.val % B ∧ W y 1 = l.val / B ∧
       W y 2 = h.val % B ∧ W y 3 = h.val / B ∧
       V y = l.val + B ^ 2 * h.val ⦄ := by
   unfold math.u256_math.U256Muldiv.new
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
   step*
   have hl : l.val % B + B * (l.val / B) = l.val := Nat.mod_add_div l.val B
   have hh : h.val % B + B * (h.val / B) = h.val := Nat.mod_add_div h.val B
@@ -807,10 +816,15 @@ theorem new_spec (h l : Std.U128) :
   rw [i_post, i1_post, i2_post, i3_post]
   omega
 
-@[step]
 theorem copy_spec (x : U256) :
     math.u256_math.U256Muldiv.copy x ⦃ y => y = x ⦄ := by
   unfold math.u256_math.U256Muldiv.copy
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
   step*
   rw [to_slice_mut_back_post, s2_post, s1_post]
   cases x
@@ -826,10 +840,16 @@ theorem div_lt_B (x : Std.U128) : x.val / B < B := by
   have hx : x.val < B * B := by unfold B; scalar_tac
   exact Nat.div_lt_of_lt_mul hx
 
-@[step]
 theorem mul_u256_spec (v n : Std.U128) :
     math.u256_math.mul_u256 v n ⦃ z => V z = v.val * n.val ⦄ := by
   unfold math.u256_math.mul_u256
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
   step*
   · exact mul_lt_max (by rw [i_post]; exact Nat.mod_lt _ B_pos)
       (by rw [i1_post]; exact Nat.mod_lt _ B_pos)
@@ -1039,13 +1059,20 @@ theorem W_update {x : U256} {i : Std.Usize} {hi : i.val < 4} {y : Std.U64}
   rw [hz]
   by_cases hj : j = i.val <;> simp [hj, List.getElem?_set, items_length x, hi]
 
-@[step]
 theorem shift_word_right_spec (x : U256) :
     math.u256_math.U256Muldiv.shift_word_right x ⦃ z =>
       W z 0 = W x 1 ∧ W z 1 = W x 2 ∧ W z 2 = W x 3 ∧ W z 3 = 0 ∧
       V z = V x / B ⦄ := by
   unfold math.u256_math.U256Muldiv.shift_word_right
     math.u256_math.U256Muldiv.shift_word_right_loop math.u256_math.NUM_WORDS
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
   step*
   apply loop.spec_decr_nat
     (measure := fun p : core.ops.range.Range Std.Usize × U256 =>
@@ -1062,6 +1089,14 @@ theorem shift_word_right_spec (x : U256) :
     by_cases hlt : p.1.start.val < p.1.end.val
     · simp only [hlt, if_true] at ho
       obtain ⟨rfl, hstart1⟩ := ho
+      have _sp0 := @lo_u128_spec
+      have _sp1 := @hi_u128_spec
+      have _sp2 := @lo_spec
+      have _sp3 := @hi_spec
+      have _sp4 := @hi_lo_spec
+      have _sp5 := @new_spec
+      have _sp6 := @copy_spec
+      have _sp7 := @mul_u256_spec
       step*
       refine ⟨by rw [hend1]; exact hend, by omega, fun j => ?_, by omega⟩
       have hupd := W_update (x := p.2) (i := p.1.start)
@@ -1169,7 +1204,6 @@ theorem bit_test (t : Std.I32) (a k : Nat) (ht : t.val = a) (ha : a < 2 ^ 31)
     rw [show ((t &&& mask) != 0#i32) = true from by simp [hne],
       show ((a &&& 2 ^ k) != 0) = true from by simp [hb]]
 
-@[step]
 theorem abs_spec (t : Std.I32) (hlo : -443636 ≤ t.val) (hneg : t.val < 0) :
     core.num.I32.abs t ⦃ z => z.val = -t.val ∧ z.val.toNat = (-t.val).toNat ⦄ := by
   have hval : ((t.val.natAbs : Nat) : Int) = -t.val :=
@@ -1217,7 +1251,6 @@ theorem W3_eq_zero_of_V_lt {x : U256} (h : V x < B ^ 2) : W x 3 = 0 := by
         _ = B ^ 3 := by ring
   omega
 
-@[step]
 theorem rev_range_next_spec
     (p : core.iter.adapters.rev.Rev (core.ops.range.Range Std.Usize)) :
     core.iter.adapters.rev.Rev.Insts.CoreIterTraitsIteratorIterator.next
@@ -1260,6 +1293,17 @@ theorem num_words_le_two {x : U256} (h2 : W x 2 = 0) (h3 : W x 3 = 0) :
     math.u256_math.U256Muldiv.num_words x ⦃ n => n.val ≤ 2 ⦄ := by
   unfold math.u256_math.U256Muldiv.num_words
     math.u256_math.U256Muldiv.num_words_loop
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
+  have _sp8 := @shift_word_right_spec
+  have _sp9 := @abs_spec
+  have _sp10 := @rev_range_next_spec
   step*
   -- goal: loop over Rev range 0..4
   apply loop.spec_decr_nat
@@ -1277,6 +1321,17 @@ theorem num_words_le_two {x : U256} (h2 : W x 2 = 0) (h3 : W x 3 = 0) :
     by_cases hlt : p.iter.start.val < p.iter.end.val
     · simp only [hlt, if_true] at ho
       obtain ⟨i, rfl, hi1, hstart1, hend1⟩ := ho
+      have _sp0 := @lo_u128_spec
+      have _sp1 := @hi_u128_spec
+      have _sp2 := @lo_spec
+      have _sp3 := @hi_spec
+      have _sp4 := @hi_lo_spec
+      have _sp5 := @new_spec
+      have _sp6 := @copy_spec
+      have _sp7 := @mul_u256_spec
+      have _sp8 := @shift_word_right_spec
+      have _sp9 := @abs_spec
+      have _sp10 := @rev_range_next_spec
       step*
       · rename_i hne
         have hi2 : i.val < 2 := by
@@ -1307,6 +1362,17 @@ theorem try_into_u128_ok {x : U256} (h : V x < B ^ 2) :
     math.u256_math.U64_RESOLUTION
   apply WP.spec_bind (num_words_le_two h2 h3)
   intro n hn
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
+  have _sp8 := @shift_word_right_spec
+  have _sp9 := @abs_spec
+  have _sp10 := @rev_range_next_spec
   step*
   refine ⟨i6, rfl, ?_⟩
   have hi1 : i1.val = W x 1 := by
@@ -1373,6 +1439,17 @@ theorem shift_right_loop1_spec (y : U256) (e : Std.Usize) (he : e.val = 3)
     by_cases hlt : p.1.start.val < p.1.end.val
     · simp only [hlt, if_true] at ho
       obtain ⟨rfl, hstart1⟩ := ho
+      have _sp0 := @lo_u128_spec
+      have _sp1 := @hi_u128_spec
+      have _sp2 := @lo_spec
+      have _sp3 := @hi_spec
+      have _sp4 := @hi_lo_spec
+      have _sp5 := @new_spec
+      have _sp6 := @copy_spec
+      have _sp7 := @mul_u256_spec
+      have _sp8 := @shift_word_right_spec
+      have _sp9 := @abs_spec
+      have _sp10 := @rev_range_next_spec
       step*
       refine ⟨by rw [hend1]; exact hend, by omega, fun j => ?_, by omega⟩
       have hi1 : i1.val = W y p.1.start.val := by
@@ -1426,7 +1503,6 @@ theorem shift_right_loop1_spec (y : U256) (e : Std.Usize) (he : e.val = 3)
   · refine ⟨by simp [he], by simp, fun j => ?_⟩
     simp
 
-@[step]
 theorem shift_right_loop0_spec (y : U256) :
     math.u256_math.U256Muldiv.shift_right_loop0 96#u32 y ⦃ p =>
       p.1.val = 32 ∧ V p.2 = V y / B ⦄ := by
@@ -1438,6 +1514,17 @@ theorem shift_right_loop0_spec (y : U256) :
   · intro p hinv
     unfold math.u256_math.U256Muldiv.shift_right_loop0.body
       math.u256_math.U64_RESOLUTION
+    have _sp0 := @lo_u128_spec
+    have _sp1 := @hi_u128_spec
+    have _sp2 := @lo_spec
+    have _sp3 := @hi_spec
+    have _sp4 := @hi_lo_spec
+    have _sp5 := @new_spec
+    have _sp6 := @copy_spec
+    have _sp7 := @mul_u256_spec
+    have _sp8 := @shift_word_right_spec
+    have _sp9 := @abs_spec
+    have _sp10 := @rev_range_next_spec
     step*
     all_goals
       rcases hinv with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp_all <;> omega
@@ -1448,11 +1535,35 @@ theorem shift_right_96_spec (x : U256) :
       V z = V x / 2 ^ 96 ⦄ := by
   unfold math.u256_math.U256Muldiv.shift_right
     math.u256_math.U64_RESOLUTION math.u256_math.NUM_WORDS
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
+  have _sp8 := @shift_word_right_spec
+  have _sp9 := @abs_spec
+  have _sp10 := @rev_range_next_spec
+  have _sp11 := @shift_right_loop0_spec
   step*
   apply WP.spec_bind
     (shift_right_loop1_spec result1 i2 (by omega) shift_amount1
       shift_amount1_post)
   rintro result2 ⟨hr0, hr1, hr2, hr3⟩
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
+  have _sp8 := @shift_word_right_spec
+  have _sp9 := @abs_spec
+  have _sp10 := @rev_range_next_spec
+  have _sp11 := @shift_right_loop0_spec
   step*
   have hi3 : i3.val = W result1 3 := by
     rw [i3_post]
@@ -1501,6 +1612,18 @@ theorem mul_shift_96_spec (n0 n1 : Std.U128)
     omega
   apply WP.spec_bind (try_into_u128_ok hlt)
   rintro r ⟨u, rfl, hu⟩
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
+  have _sp8 := @shift_word_right_spec
+  have _sp9 := @abs_spec
+  have _sp10 := @rev_range_next_spec
+  have _sp11 := @shift_right_loop0_spec
   step* <;> simp [hu, hum1, hum]
 
 
@@ -1525,6 +1648,18 @@ theorem pos_init_step {tick : Std.I32} {a : Nat} {C0 C1 : Std.U128}
     (do let i ← lift (tick &&& 1#i32)
         let ratio ← if (i != 0#i32) = true then ok C0 else ok C1
         rest ratio) ⦃ post ⦄ := by
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
+  have _sp8 := @shift_word_right_spec
+  have _sp9 := @abs_spec
+  have _sp10 := @rev_range_next_spec
+  have _sp11 := @shift_right_loop0_spec
   step*
   have hi : i = tick &&& 1#i32 := IScalar.eq_of_val_eq i_post
   have hcond : (i != 0#i32) = a.testBit 0 := by
@@ -1547,6 +1682,18 @@ theorem pos_step {tick : Std.I32} {a k : Nat} {mask : Std.I32} {C' : Std.U128}
         let ratio1 ← if i != 0#i32
           then math.tick_math.mul_shift_96 ratio C' else ok ratio
         rest ratio1) ⦃ post ⦄ := by
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
+  have _sp8 := @shift_word_right_spec
+  have _sp9 := @abs_spec
+  have _sp10 := @rev_range_next_spec
+  have _sp11 := @shift_right_loop0_spec
   step*
   have hi : i = tick &&& mask := IScalar.eq_of_val_eq i_post
   have hcond : (i != 0#i32) = a.testBit k := by
@@ -1584,6 +1731,18 @@ theorem neg_step {tick : Std.I32} {a k : Nat} {mask : Std.I32} {C' : Std.U128}
                   i2 >>> 64#i32
           else ok ratio
         rest ratio1) ⦃ post ⦄ := by
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
+  have _sp8 := @shift_word_right_spec
+  have _sp9 := @abs_spec
+  have _sp10 := @rev_range_next_spec
+  have _sp11 := @shift_right_loop0_spec
   step*
   have hi : i = tick &&& mask := IScalar.eq_of_val_eq i_post
   have hcond : (i != 0#i32) = a.testBit k := by
@@ -1591,6 +1750,18 @@ theorem neg_step {tick : Std.I32} {a k : Nat} {mask : Std.I32} {C' : Std.U128}
     exact bit_test tick a k htick ha mask hmask hk
   by_cases hb : a.testBit k <;> simp only [hcond, hb,
     Bool.false_eq_true, if_true, if_false]
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
+  have _sp8 := @shift_word_right_spec
+  have _sp9 := @abs_spec
+  have _sp10 := @rev_range_next_spec
+  have _sp11 := @shift_right_loop0_spec
   · step*
     all_goals first
       | (apply hrest; simp [hb, Nat.shiftRight_eq_div_pow])
@@ -2050,6 +2221,18 @@ theorem pos_spec (tick : Std.I32) (h0 : 0 ≤ tick.val) (hhi : tick.val ≤ 4436
     hr15 hr16 hr17 hratio hratio1 hratio2 hratio3 hratio4 hratio5 hratio6
     hratio7 hratio8 hratio9 hratio10 hratio11 hratio12 hratio13 hratio14
     hratio15 hratio16 hratio17 hratio18
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
+  have _sp8 := @shift_word_right_spec
+  have _sp9 := @abs_spec
+  have _sp10 := @rev_range_next_spec
+  have _sp11 := @shift_right_loop0_spec
   step*
   · rw [z_post, Nat.shiftRight_eq_div_pow, hr18]
     rfl
@@ -2431,6 +2614,18 @@ theorem neg_spec (tick : Std.I32) (hlo : -443636 ≤ tick.val)
   by_cases hb : a.testBit 18 <;> first
     | simp only [hcond, hb, Bool.false_eq_true, if_true, if_false]
     | skip
+  have _sp0 := @lo_u128_spec
+  have _sp1 := @hi_u128_spec
+  have _sp2 := @lo_spec
+  have _sp3 := @hi_spec
+  have _sp4 := @hi_lo_spec
+  have _sp5 := @new_spec
+  have _sp6 := @copy_spec
+  have _sp7 := @mul_u256_spec
+  have _sp8 := @shift_word_right_spec
+  have _sp9 := @abs_spec
+  have _sp10 := @rev_range_next_spec
+  have _sp11 := @shift_right_loop0_spec
   · step*
     all_goals first
       | (rw [z_post, Nat.shiftRight_eq_div_pow, i19_post, hr17]
@@ -2467,11 +2662,11 @@ theorem sqrt_spec (t : Std.I32) (hlo : -443636 ≤ t.val)
 end B031
 
 theorem orca_whirlpool_math.math.tick_math.sqrt_price_from_tick_index_strictMono
-    (t t': Aeneas.Std.I32) (hlo: -443636 ≤ t.val) (hlt: t.val < t'.val) (hhi: t'.val ≤ 443636):
-    ∃ p p': Aeneas.Std.U128,
+    (t t' : Aeneas.Std.I32) (hlo : -443636 ≤ t.val) (hlt : t.val < t'.val) (hhi : t'.val ≤ 443636) :
+    ∃ p p' : Aeneas.Std.U128,
       orca_whirlpool_math.math.tick_math.sqrt_price_from_tick_index t = Aeneas.Std.Result.ok p ∧
       orca_whirlpool_math.math.tick_math.sqrt_price_from_tick_index t' = Aeneas.Std.Result.ok p' ∧
-      p.val < p'.val:= by
+      p.val < p'.val := by
   obtain ⟨p, hp, hpv⟩ := B031.spec_ok_exists
     (B031.sqrt_spec t hlo (by omega))
   obtain ⟨p', hp', hp'v⟩ := B031.spec_ok_exists
