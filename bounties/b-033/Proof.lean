@@ -6198,17 +6198,19 @@ theorem orca_whirlpool_math.math.swap_math.compute_swap_rounds_for_pool
     (hdir : if a_to_b then target.val ≤ price.val else price.val ≤ target.val)
     (h : orca_whirlpool_math.math.swap_math.compute_swap amount fee_rate liquidity price target
       exact_in a_to_b = Aeneas.Std.Result.ok (.Ok s)) :
-    let lo:=min price.val s.next_price.val
-    let hi:=max price.val s.next_price.val
-    (if a_to_b then target.val ≤ s.next_price.val∧s.next_price.val ≤ price.val
-      else price.val ≤ s.next_price.val∧s.next_price.val ≤ target.val) ∧
+    let lo := min price.val s.next_price.val
+    let hi := max price.val s.next_price.val
+    (if a_to_b then target.val ≤ s.next_price.val ∧ s.next_price.val ≤ price.val
+      else price.val ≤ s.next_price.val ∧ s.next_price.val ≤ target.val) ∧
     (if a_to_b then
-      liquidity.val*(hi-lo)*2^64 ≤ s.amount_in.val*hi*lo ∧ s.amount_out.val*2^64 ≤ liquidity.val*(hi-lo)
+      liquidity.val * (hi - lo) * 2 ^ 64 ≤ s.amount_in.val * hi * lo ∧
+        s.amount_out.val * 2 ^ 64 ≤ liquidity.val * (hi - lo)
     else
-      liquidity.val*(hi-lo) ≤ s.amount_in.val*2^64 ∧ s.amount_out.val*hi*lo ≤ liquidity.val*(hi-lo)*2^64) ∧
-    (if exact_in then s.amount_in.val+s.fee_amount.val ≤ amount.val
+      liquidity.val * (hi - lo) ≤ s.amount_in.val * 2 ^ 64 ∧
+        s.amount_out.val * hi * lo ≤ liquidity.val * (hi - lo) * 2 ^ 64) ∧
+    (if exact_in then s.amount_in.val + s.fee_amount.val ≤ amount.val
       else s.amount_out.val ≤ amount.val) ∧
-    s.amount_in.val*fee_rate.val ≤ s.fee_amount.val*(1000000-fee_rate.val):=by
+    s.amount_in.val * fee_rate.val ≤ s.fee_amount.val * (1000000 - fee_rate.val) := by
   unfold compute_swap at h
   obtain⟨r,hr,h1⟩:=a9 h
   obtain⟨cf,hcf,h2⟩:=a9 h1
