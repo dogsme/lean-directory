@@ -1350,7 +1350,7 @@ theorem word_shift32 {a b : Nat} (ha : a < B) (hb : b < B) :
 theorem shift_right_loop1_spec (y : U256) (e : Std.Usize) (he : e.val = 3)
     (s : Std.U32) (hs : s.val = 32) :
     math.u256_math.U256Muldiv.shift_right_loop1
-      { start := 0#usize, «end» := e } s y ⦃ z =>
+      ⟨0#usize, e⟩ s y ⦃ z =>
       W z 0 = W y 0 / 2 ^ 32 + (W y 1 % 2 ^ 32) * 2 ^ 32 ∧
       W z 1 = W y 1 / 2 ^ 32 + (W y 2 % 2 ^ 32) * 2 ^ 32 ∧
       W z 2 = W y 2 / 2 ^ 32 + (W y 3 % 2 ^ 32) * 2 ^ 32 ∧
